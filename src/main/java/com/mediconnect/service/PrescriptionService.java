@@ -21,6 +21,43 @@ public class PrescriptionService {
         return prescriptionRepository.save(prescription);
     }
     
+    public Prescription createPrescription(
+            com.mediconnect.entity.Patient patient,
+            com.mediconnect.entity.Doctor doctor,
+            com.mediconnect.entity.Appointment appointment,
+            List<com.mediconnect.controller.DoctorController.MedicationItem> medications,
+            String notes) {
+        
+        Prescription prescription = new Prescription();
+        prescription.setPatient(patient);
+        prescription.setDoctor(doctor);
+        prescription.setAppointment(appointment);
+        prescription.setInstructions(notes);
+        prescription.setStatus(Prescription.PrescriptionStatus.PENDING);
+        
+        // Create medication entities
+        if (medications != null && !medications.isEmpty()) {
+            List<com.mediconnect.entity.Medication> medicationEntities = new java.util.ArrayList<>();
+            for (com.mediconnect.controller.DoctorController.MedicationItem medItem : medications) {
+                com.mediconnect.entity.Medication medication = new com.mediconnect.entity.Medication();
+                medication.setPrescription(prescription);
+                medication.setMedicineName(medItem.getName());
+                medication.setDosage(medItem.getDosage());
+                medication.setFrequency(medItem.getFrequency());
+                medication.setDuration(medItem.getDuration());
+                medication.setDurationUnit("days"); // Default to days
+                medication.setInstructions(medItem.getInstructions());
+                medicationEntities.add(medication);
+            }
+            prescription.setMedications(medicationEntities);
+        }
+        
+        // Save prescription with medications (cascade will save medications)
+        prescription = prescriptionRepository.save(prescription);
+        
+        return prescription;
+    }
+    
     public Optional<Prescription> findById(UUID id) {
         return prescriptionRepository.findById(id);
     }

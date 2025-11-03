@@ -319,6 +319,55 @@
                 </div>
             </div>
 
+            <!-- Prescription Modal -->
+            <div id="prescription-modal" class="modal" style="display: none;">
+                <div class="modal-overlay" onclick="closePrescriptionModal()"></div>
+                <div class="modal-content prescription-modal-content">
+                    <div class="modal-header">
+                        <h2>Write Prescription</h2>
+                        <button class="modal-close" onclick="closePrescriptionModal()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="prescription-form">
+                            <input type="hidden" id="prescription-patient-id" name="patientId">
+                            <input type="hidden" id="prescription-appointment-id" name="appointmentId">
+
+                            <div class="form-group">
+                                <label>Patient Name</label>
+                                <input type="text" id="prescription-patient-name" readonly
+                                    class="form-control-readonly">
+                            </div>
+
+                            <div class="form-section">
+                                <h3>Medications</h3>
+                                <div id="medications-list">
+                                    <!-- Medication items will be added here -->
+                                </div>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="addMedicationRow()">
+                                    <i class="fas fa-plus"></i> Add Medication
+                                </button>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="prescription-notes">Additional Notes</label>
+                                <textarea id="prescription-notes" name="notes" rows="4"
+                                    placeholder="Enter any additional instructions or notes..."></textarea>
+                            </div>
+
+                            <div class="form-buttons">
+                                <button type="button" class="btn btn-outline"
+                                    onclick="closePrescriptionModal()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-prescription"></i> Create Prescription
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
             <div id="pharmacy-dashboard" class="page dashboard" style="display: none;">
                 <div class="dashboard-header">
                     <h1>Pharmacy Dashboard</h1>
@@ -397,6 +446,22 @@
                                 <button type="submit" class="btn btn-primary">Book Appointment</button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescription Detail Modal -->
+            <div id="prescription-detail-modal" class="modal" style="display: none;">
+                <div class="modal-overlay" onclick="closePrescriptionDetailModal()"></div>
+                <div class="modal-content prescription-detail-modal-content">
+                    <div class="modal-header">
+                        <h2>Prescription Details</h2>
+                        <button class="modal-close" onclick="closePrescriptionDetailModal()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body" id="prescription-detail-content">
+                        <!-- Prescription details will be loaded here -->
                     </div>
                 </div>
             </div>

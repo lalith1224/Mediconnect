@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
     <link rel="stylesheet" href="/css/chatbot.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
+
 <body>
     <div id="app">
         <!-- Navigation -->
@@ -40,7 +42,8 @@
                 <section class="hero">
                     <div class="hero-content">
                         <h1>Welcome to MediConnect</h1>
-                        <p>Your comprehensive healthcare management solution connecting patients, doctors, and pharmacies.</p>
+                        <p>Your comprehensive healthcare management solution connecting patients, doctors, and
+                            pharmacies.</p>
                         <div class="hero-buttons">
                             <button class="btn btn-primary btn-large" onclick="showLogin()">Get Started</button>
                             <button class="btn btn-outline btn-large" onclick="showRegister()">Join Now</button>
@@ -316,6 +319,55 @@
                 </div>
             </div>
 
+            <!-- Prescription Modal -->
+            <div id="prescription-modal" class="modal" style="display: none;">
+                <div class="modal-overlay" onclick="closePrescriptionModal()"></div>
+                <div class="modal-content prescription-modal-content">
+                    <div class="modal-header">
+                        <h2>Write Prescription</h2>
+                        <button class="modal-close" onclick="closePrescriptionModal()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="prescription-form">
+                            <input type="hidden" id="prescription-patient-id" name="patientId">
+                            <input type="hidden" id="prescription-appointment-id" name="appointmentId">
+
+                            <div class="form-group">
+                                <label>Patient Name</label>
+                                <input type="text" id="prescription-patient-name" readonly
+                                    class="form-control-readonly">
+                            </div>
+
+                            <div class="form-section">
+                                <h3>Medications</h3>
+                                <div id="medications-list">
+                                    <!-- Medication items will be added here -->
+                                </div>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="addMedicationRow()">
+                                    <i class="fas fa-plus"></i> Add Medication
+                                </button>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="prescription-notes">Additional Notes</label>
+                                <textarea id="prescription-notes" name="notes" rows="4"
+                                    placeholder="Enter any additional instructions or notes..."></textarea>
+                            </div>
+
+                            <div class="form-buttons">
+                                <button type="button" class="btn btn-outline"
+                                    onclick="closePrescriptionModal()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-prescription"></i> Create Prescription
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
             <div id="pharmacy-dashboard" class="page dashboard" style="display: none;">
                 <div class="dashboard-header">
                     <h1>Pharmacy Dashboard</h1>
@@ -385,13 +437,31 @@
                             </div>
                             <div class="form-group">
                                 <label for="appointment-reason">Reason for Visit</label>
-                                <textarea id="appointment-reason" name="reason" rows="3" placeholder="Describe your symptoms or reason for the visit..."></textarea>
+                                <textarea id="appointment-reason" name="reason" rows="3"
+                                    placeholder="Describe your symptoms or reason for the visit..."></textarea>
                             </div>
                             <div class="form-buttons">
-                                <button type="button" class="btn btn-outline" onclick="showPatientDashboard()">Cancel</button>
+                                <button type="button" class="btn btn-outline"
+                                    onclick="showPatientDashboard()">Cancel</button>
                                 <button type="submit" class="btn btn-primary">Book Appointment</button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescription Detail Modal -->
+            <div id="prescription-detail-modal" class="modal" style="display: none;">
+                <div class="modal-overlay" onclick="closePrescriptionDetailModal()"></div>
+                <div class="modal-content prescription-detail-modal-content">
+                    <div class="modal-header">
+                        <h2>Prescription Details</h2>
+                        <button class="modal-close" onclick="closePrescriptionDetailModal()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body" id="prescription-detail-content">
+                        <!-- Prescription details will be loaded here -->
                     </div>
                 </div>
             </div>
@@ -411,7 +481,10 @@
                             <section class="about-mission">
                                 <div class="about-section">
                                     <h2>Our Mission</h2>
-                                    <p>MediConnect is dedicated to transforming healthcare management by providing a comprehensive, user-friendly platform that seamlessly connects patients, doctors, and pharmacies. We believe in making healthcare more accessible, efficient, and personalized for everyone.</p>
+                                    <p>MediConnect is dedicated to transforming healthcare management by providing a
+                                        comprehensive, user-friendly platform that seamlessly connects patients,
+                                        doctors, and pharmacies. We believe in making healthcare more accessible,
+                                        efficient, and personalized for everyone.</p>
                                 </div>
                             </section>
 
@@ -422,22 +495,26 @@
                                         <div class="feature-item">
                                             <i class="fas fa-calendar-check"></i>
                                             <h3>Smart Appointment Management</h3>
-                                            <p>Effortless scheduling and management of medical appointments with real-time availability.</p>
+                                            <p>Effortless scheduling and management of medical appointments with
+                                                real-time availability.</p>
                                         </div>
                                         <div class="feature-item">
                                             <i class="fas fa-prescription-bottle"></i>
                                             <h3>Digital Prescription System</h3>
-                                            <p>Secure digital prescriptions with direct pharmacy integration for seamless medication management.</p>
+                                            <p>Secure digital prescriptions with direct pharmacy integration for
+                                                seamless medication management.</p>
                                         </div>
                                         <div class="feature-item">
                                             <i class="fas fa-robot"></i>
                                             <h3>AI-Powered Assistant</h3>
-                                            <p>Intelligent chatbot providing 24/7 healthcare guidance and platform support.</p>
+                                            <p>Intelligent chatbot providing 24/7 healthcare guidance and platform
+                                                support.</p>
                                         </div>
                                         <div class="feature-item">
                                             <i class="fas fa-shield-alt"></i>
                                             <h3>Secure & Compliant</h3>
-                                            <p>Enterprise-grade security ensuring your health data is protected and compliant.</p>
+                                            <p>Enterprise-grade security ensuring your health data is protected and
+                                                compliant.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -452,9 +529,11 @@
                                                 <i class="fas fa-user-circle"></i>
                                             </div>
                                             <div class="member-info">
-                                                <h3>ALFRED MARIO SRIVIKASH</h3>
+                                                <h3>ALFRED MARIO </h3>
                                                 <p class="member-role">Lead Developer & Project Architect</p>
-                                                <p class="member-description">Full-stack developer specializing in healthcare technology solutions with expertise in Spring Boot, React, and AI integration.</p>
+                                                <p class="member-description">Full-stack developer specializing in
+                                                    healthcare technology solutions with expertise in Spring Boot,
+                                                    React, and AI integration.</p>
                                             </div>
                                         </div>
                                         <div class="team-member">
@@ -462,9 +541,10 @@
                                                 <i class="fas fa-user-circle"></i>
                                             </div>
                                             <div class="member-info">
-                                                <h3>Team Member 2</h3>
+                                                <h3>SRIVIKASH M</h3>
                                                 <p class="member-role">Position Title</p>
-                                                <p class="member-description">Description of team member's role and expertise in the project.</p>
+                                                <p class="member-description">Description of team member's role and
+                                                    expertise in the project.</p>
                                             </div>
                                         </div>
                                         <div class="team-member">
@@ -474,7 +554,30 @@
                                             <div class="member-info">
                                                 <h3>Team Member 3</h3>
                                                 <p class="member-role">Position Title</p>
-                                                <p class="member-description">Description of team member's role and expertise in the project.</p>
+                                                <p class="member-description">Description of team member's role and
+                                                    expertise in the project.</p>
+                                            </div>
+                                        </div>
+                                        <div class="team-member">
+                                            <div class="member-avatar">
+                                                <i class="fas fa-user-circle"></i>
+                                            </div>
+                                            <div class="member-info">
+                                                <h3>Team Member 4</h3>
+                                                <p class="member-role">Position Title</p>
+                                                <p class="member-description">Description of team member's role and
+                                                    expertise in the project.</p>
+                                            </div>
+                                        </div>
+                                        <div class="team-member">
+                                            <div class="member-avatar">
+                                                <i class="fas fa-user-circle"></i>
+                                            </div>
+                                            <div class="member-info">
+                                                <h3>Team Member 5</h3>
+                                                <p class="member-role">Position Title</p>
+                                                <p class="member-description">Description of team member's role and
+                                                    expertise in the project.</p>
                                             </div>
                                         </div>
                                     </div>
@@ -527,23 +630,28 @@
 
                             <div class="about-cta">
                                 <h2>Ready to Get Started?</h2>
-                                <p>Join thousands of healthcare professionals and patients who trust MediConnect for their healthcare management needs.</p>
+                                <p>Join thousands of healthcare professionals and patients who trust MediConnect for
+                                    their healthcare management needs.</p>
                                 <div class="cta-buttons">
-                                    <button class="btn btn-primary btn-large" onclick="showRegister()">Join MediConnect</button>
-                                    <button class="btn btn-outline btn-large" onclick="showLanding()">Back to Home</button>
+                                    <button class="btn btn-primary btn-large" onclick="showRegister()">Join
+                                        MediConnect</button>
+                                    <button class="btn btn-outline btn-large" onclick="showLanding()">Back to
+                                        Home</button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </main>main></div>p></div>
+        </main>main>
+    </div>p></div>
 
-        <!-- Toast Notifications -->
-        <div id="toast-container"></div>
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
     </div>
 
     <script src="/js/app.js"></script>
     <script src="/js/chatbot.js"></script>
 </body>
+
 </html>

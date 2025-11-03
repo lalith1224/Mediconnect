@@ -28,6 +28,7 @@ com\mediconnect\controller\PatientController.class
 com\mediconnect\controller\ChatbotController.class
 com\mediconnect\dto\AppointmentBookingRequest.class
 com\mediconnect\service\AuthService$1.class
+com\mediconnect\controller\DoctorController$PrescriptionRequest.class
 com\mediconnect\controller\PharmacyController.class
 com\mediconnect\controller\DoctorController.class
 com\mediconnect\dto\LoginRequest.class
@@ -44,6 +45,7 @@ com\mediconnect\controller\ChatbotController$ChatRequest.class
 com\mediconnect\entity\User.class
 com\mediconnect\config\SecurityConfig.class
 com\mediconnect\repository\PharmacyRepository.class
+com\mediconnect\controller\DoctorController$MedicationItem.class
 com\mediconnect\dto\ChatMessage.class
 com\mediconnect\controller\ChatbotController$ChatMessage.class
 com\mediconnect\dto\ChatRequest.class

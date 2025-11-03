@@ -112,4 +112,117 @@ public class PharmacyController {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
     }
+    
+    @GetMapping("/prescriptions")
+    public ResponseEntity<?> getAllPrescriptions(HttpSession session) {
+        Optional<User> userOpt = authService.getCurrentUser(session);
+        if (userOpt.isEmpty() || userOpt.get().getRole() != User.Role.PHARMACY) {
+            return ResponseEntity.status(401).body(Map.of("message", "Unauthorized"));
+        }
+        
+        Optional<Pharmacy> pharmacyOpt = pharmacyService.findByUserId(userOpt.get().getId());
+        if (pharmacyOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Pharmacy profile not found"));
+        }
+        
+        List<Prescription> prescriptions = prescriptionService.findByPharmacyId(pharmacyOpt.get().getId());
+        
+        // Build safe DTOs
+        List<Map<String, Object>> prescriptionDtos = prescriptions.stream().map(p -> {
+            Map<String, Object> dto = new HashMap<>();
+            dto.put("id", p.getId().toString());
+            dto.put("status", p.getStatus().toString());
+            dto.put("createdAt", p.getCreatedAt().toString());
+            dto.put("instructions", p.getInstructions());
+            
+            // Patient info
+            if (p.getPatient() != null && p.getPatient().getUser() != null) {
+                Map<String, Object> patientInfo = new HashMap<>();
+                patientInfo.put("name", p.getPatient().getUser().getFirstName() + " " + p.getPatient().getUser().getLastName());
+                patientInfo.put("phone", p.getPatient().getPhone());
+                dto.put("patient", patientInfo);
+            }
+            
+            // Doctor info
+            if (p.getDoctor() != null && p.getDoctor().getUser() != null) {
+                Map<String, Object> doctorInfo = new HashMap<>();
+                doctorInfo.put("name", "Dr. " + p.getDoctor().getUser().getFirstName() + " " + p.getDoctor().getUser().getLastName());
+                doctorInfo.put("specialization", p.getDoctor().getSpecialization());
+                dto.put("doctor", doctorInfo);
+            }
+            
+            dto.put("medicationCount", p.getMedications() != null ? p.getMedications().size() : 0);
+            return dto;
+        }).toList();
+        
+        return ResponseEntity.ok(prescriptionDtos);
+    }
+    
+    @GetMapping("/prescriptions/{id}")
+    public ResponseEntity<?> getPrescriptionDetail(@PathVariable String id, HttpSession session) {
+        try {
+            Optional<User> userOpt = authService.getCurrentUser(session);
+            if (userOpt.isEmpty() || userOpt.get().getRole() != User.Role.PHARMACY) {
+                return ResponseEntity.status(401).body(Map.of("message", "Unauthorized"));
+            }
+            
+            Optional<Prescription> prescriptionOpt = prescriptionService.findById(UUID.fromString(id));
+            if (prescriptionOpt.isEmpty()) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Prescription not found"));
+            }
+            
+            Prescription prescription = prescriptionOpt.get();
+            
+            // Build detailed response
+            Map<String, Object> response = new HashMap<>();
+            response.put("id", prescription.getId().toString());
+            response.put("createdAt", prescription.getCreatedAt().toString());
+            response.put("status", prescription.getStatus().toString());
+            response.put("instructions", prescription.getInstructions());
+            response.put("validUntil", prescription.getValidUntil() != null ? prescription.getValidUntil().toString() : null);
+            
+            // Doctor info
+            if (prescription.getDoctor() != null && prescription.getDoctor().getUser() != null) {
+                Map<String, Object> doctorInfo = new HashMap<>();
+                doctorInfo.put("name", "Dr. " + prescription.getDoctor().getUser().getFirstName() + " " + prescription.getDoctor().getUser().getLastName());
+                doctorInfo.put("specialization", prescription.getDoctor().getSpecialization());
+                doctorInfo.put("licenseNumber", prescription.getDoctor().getLicenseNumber());
+                doctorInfo.put("email", prescription.getDoctor().getUser().getEmail());
+                response.put("doctor", doctorInfo);
+            }
+            
+            // Patient info
+            if (prescription.getPatient() != null && prescription.getPatient().getUser() != null) {
+                Map<String, Object> patientInfo = new HashMap<>();
+                patientInfo.put("name", prescription.getPatient().getUser().getFirstName() + " " + prescription.getPatient().getUser().getLastName());
+                patientInfo.put("dateOfBirth", prescription.getPatient().getDateOfBirth() != null ? prescription.getPatient().getDateOfBirth().toString() : "");
+                patientInfo.put("gender", prescription.getPatient().getGender());
+                patientInfo.put("phone", prescription.getPatient().getPhone());
+                patientInfo.put("address", prescription.getPatient().getAddress());
+                patientInfo.put("allergies", prescription.getPatient().getAllergies());
+                response.put("patient", patientInfo);
+            }
+            
+            // Medications with full details
+            if (prescription.getMedications() != null) {
+                List<Map<String, Object>> medicationsList = prescription.getMedications().stream().map(med -> {
+                    Map<String, Object> medMap = new HashMap<>();
+                    medMap.put("id", med.getId().toString());
+                    medMap.put("medicineName", med.getMedicineName());
+                    medMap.put("genericName", med.getGenericName());
+                    medMap.put("dosage", med.getDosage());
+                    medMap.put("frequency", med.getFrequency());
+                    medMap.put("duration", med.getDuration());
+                    medMap.put("durationUnit", med.getDurationUnit());
+                    medMap.put("instructions", med.getInstructions());
+                    return medMap;
+                }).toList();
+                response.put("medications", medicationsList);
+            }
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
 }

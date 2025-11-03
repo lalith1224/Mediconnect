@@ -104,12 +104,12 @@ class MediConnectApp {
             this.currentUser = null;
             this.updateNavigation(false);
             this.showPage('landing');
-            
+
             // Destroy chatbot when user logs out
             if (typeof destroyChatbot === 'function') {
                 destroyChatbot();
             }
-            
+
             this.showToast('Logged out successfully', 'success');
         } catch (error) {
             console.error('Logout error:', error);
@@ -266,7 +266,7 @@ class MediConnectApp {
         const patientNameEl = document.getElementById('patient-name');
         if (patientNameEl) {
             let patientName = 'Patient';
-            
+
             if (data.patient) {
                 console.log('Patient data:', data.patient);
                 if (data.patient.firstName) {
@@ -278,17 +278,22 @@ class MediConnectApp {
                 console.log('Using current user:', this.currentUser);
                 patientName = this.currentUser.firstName || 'Patient';
             }
-            
+
             console.log('Setting patient name to:', patientName);
             patientNameEl.textContent = patientName;
         }
 
-        // Update stat cards
+        // Update stat cards with proper counts
         const stats = data.appointmentStats || {};
-        this.updateStatElement('patient-appointments-count', stats.total || 0);
-        this.updateStatElement('patient-upcoming-count', stats.upcoming || 0);
-        this.updateStatElement('patient-completed-count', stats.completed || 0);
-        this.updateStatElement('patient-prescriptions-count', data.totalPrescriptions || 0);
+        const totalAppointments = data.appointments?.length || stats.total || 0;
+        const upcomingCount = data.upcomingAppointments?.length || stats.upcoming || 0;
+        const completedCount = stats.completed || 0;
+        const prescriptionsCount = data.activePrescriptions?.length || data.totalPrescriptions || 0;
+
+        this.updateStatElement('patient-appointments-count', totalAppointments);
+        this.updateStatElement('patient-upcoming-count', upcomingCount);
+        this.updateStatElement('patient-completed-count', completedCount);
+        this.updateStatElement('patient-prescriptions-count', prescriptionsCount);
 
         // Update upcoming appointments
         const upcomingContainer = document.getElementById('patient-upcoming-appointments');
@@ -341,20 +346,18 @@ class MediConnectApp {
         if (!data) return;
 
         // Update welcome message
-        const welcomeEl = document.getElementById('welcome-message');
-        if (welcomeEl && data.doctor) {
-            welcomeEl.textContent = `Welcome back, Dr. ${data.doctor.user?.lastName || 'Doctor'}!`;
+        const doctorNameEl = document.getElementById('doctor-name');
+        if (doctorNameEl && data.doctor) {
+            const lastName = data.doctor.user?.lastName || data.doctor.lastName || 'Doctor';
+            doctorNameEl.textContent = lastName;
         }
 
-        // Update stats cards if they exist
-        if (data.stats) {
-            this.updateStatCard('today-patients-card', data.stats.todayPatients || 0, 'users', "Today's Patients", 'bg-primary');
-            this.updateStatCard('completed-appointments-card', data.stats.completedAppointments || 0, 'check-circle', 'Completed', 'bg-success');
-            this.updateStatCard('pending-appointments-card', data.stats.pendingAppointments || 0, 'clock', 'Upcoming', 'bg-warning');
-            this.updateStatCard('cancelled-appointments-card', data.stats.cancelledAppointments || 0, 'x-circle', 'Cancelled', 'bg-danger');
-            this.updateStatCard('total-patients-card', data.totalPatients || 0, 'users', 'Total Patients', 'bg-info');
-            this.updateStatCard('total-prescriptions-card', data.stats.totalPrescriptions || 0, 'file-text', 'Prescriptions', 'bg-purple');
-        }
+        // Update stat cards using the correct IDs from HTML
+        this.updateStatElement('doctor-today-appointments', data.todayAppointments?.length || 0);
+        this.updateStatElement('doctor-patients-count', data.totalPatients || 0);
+        this.updateStatElement('doctor-prescriptions-count', data.stats?.totalPrescriptions || 0);
+        this.updateStatElement('doctor-pending-reviews', data.stats?.pendingAppointments || 0);
+        this.updateStatElement('doctor-ai-insights', 0); // Placeholder for AI insights
 
         // Update today's appointments
         const todayContainer = document.getElementById('today-appointments');
@@ -499,6 +502,11 @@ class MediConnectApp {
                     ${status === 'CONFIRMED' ?
                 `<button onclick="app.updateAppointmentStatus('${appointment.id}', 'COMPLETED')" class="btn btn-primary btn-sm">Complete</button>` :
                 ''}
+                    ${(status === 'CONFIRMED' || status === 'SCHEDULED') && (appointment.patient || appointment.patientId) ?
+                `<button onclick="openPrescriptionModal('${appointment.patient?.id || appointment.patientId}', '${patientName.replace(/'/g, "\\'")}', '${appointment.id}')" class="btn btn-prescription btn-sm">
+                    <i class="fas fa-prescription"></i> Write Prescription
+                </button>` :
+                ''}
                     ${(status === 'SCHEDULED' || status === 'CONFIRMED') ?
                 `<button onclick="app.updateAppointmentStatus('${appointment.id}', 'CANCELLED')" class="btn btn-danger btn-sm">Cancel</button>` :
                 ''}
@@ -508,6 +516,8 @@ class MediConnectApp {
     }
 
     createPrescriptionCard(prescription, isPharmacy = false) {
+        console.log('Creating prescription card for:', prescription);
+        
         const date = new Date(prescription.createdAt || prescription.date || Date.now());
         const doctorName = prescription.doctor ?
             (prescription.doctor.user ?
@@ -532,16 +542,59 @@ class MediConnectApp {
             prescription.medications.length :
             prescription.medicationCount || 0;
 
+        console.log('Medications:', prescription.medications);
+        console.log('Medication count:', medicationCount);
+
         const status = prescription.status || 'ACTIVE';
+
+        // Build medications list HTML
+        let medicationsHTML = '';
+        if (prescription.medications && prescription.medications.length > 0) {
+            console.log('Building medications HTML for', prescription.medications.length, 'medications');
+            medicationsHTML = `
+                <div class="medications-summary">
+                    <h5><i class="fas fa-pills"></i> Prescribed Medications:</h5>
+                    <ul class="medications-list-compact">
+                        ${prescription.medications.map(med => `
+                            <li>
+                                <strong>${med.medicineName || 'N/A'}</strong>
+                                ${med.dosage ? ` - ${med.dosage}` : ''}
+                                ${med.frequency ? ` - ${med.frequency}` : ''}
+                                ${med.duration ? ` for ${med.duration} ${med.durationUnit || 'days'}` : ''}
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+        } else if (medicationCount === 0) {
+            console.log('No medications found for this prescription');
+            medicationsHTML = `
+                <div class="medications-summary no-medications-msg">
+                    <p><i class="fas fa-info-circle"></i> No medications prescribed yet. Click "View Details" for more information.</p>
+                </div>
+            `;
+        }
 
         return `
             <div class="prescription-item">
-                <h4>Prescription #${prescription.id ? prescription.id.substring(0, 8) : 'N/A'}</h4>
+                <div class="prescription-header">
+                    <h4>Prescription #${prescription.id ? prescription.id.substring(0, 8) : 'N/A'}</h4>
+                    <span class="status-badge status-${status.toLowerCase()}">${status}</span>
+                </div>
                 ${isPharmacy && patientName ? `<p><i class="fas fa-user"></i> ${patientName}</p>` : ''}
                 <p><i class="fas fa-user-md"></i> ${doctorName}</p>
                 <p><i class="fas fa-calendar"></i> ${date.toLocaleDateString()}</p>
-                <p><i class="fas fa-pills"></i> ${medicationCount} medications</p>
-                <span class="status-badge status-${status.toLowerCase()}">${status}</span>
+                <p><i class="fas fa-pills"></i> ${medicationCount} medication${medicationCount !== 1 ? 's' : ''}</p>
+                ${medicationsHTML}
+                ${prescription.instructions ? `<div class="prescription-instructions"><strong>Instructions:</strong> ${prescription.instructions}</div>` : ''}
+                <div class="prescription-actions">
+                    <button onclick="viewPrescriptionDetails('${prescription.id}')" class="btn btn-primary btn-sm">
+                        <i class="fas fa-eye"></i> View Details
+                    </button>
+                    <button onclick="downloadPrescriptionPDF('${prescription.id}')" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-download"></i> Download PDF
+                    </button>
+                </div>
             </div>
         `;
     }
@@ -587,13 +640,11 @@ class MediConnectApp {
         const container = document.getElementById('patient-upcoming-appointments');
         if (!container) return;
 
-        // Filter upcoming appointments (scheduled or confirmed, and in the future)
-        const now = new Date();
+        // Filter upcoming appointments (scheduled or confirmed, not completed or cancelled)
         const upcoming = appointments.filter(apt => {
-            const aptDate = new Date(apt.appointmentDate);
-            const isFuture = aptDate > now;
+            const isNotCompleted = apt.status !== 'COMPLETED' && apt.status !== 'CANCELLED';
             const isActive = apt.status === 'SCHEDULED' || apt.status === 'CONFIRMED';
-            return isFuture && isActive;
+            return isNotCompleted && isActive;
         });
 
         if (upcoming.length === 0) {
@@ -898,7 +949,7 @@ class MediConnectApp {
                 }
 
                 doctorSelect.innerHTML = '<option value="">Choose a doctor...</option>';
-                
+
                 if (!doctors || doctors.length === 0) {
                     doctorSelect.innerHTML += '<option value="">No doctors available</option>';
                     return;
@@ -907,7 +958,7 @@ class MediConnectApp {
                 doctors.forEach(doctor => {
                     const option = document.createElement('option');
                     option.value = doctor.id;
-                    
+
                     // Handle different possible response structures
                     let doctorName = 'Unknown Doctor';
                     if (doctor.name) {
@@ -917,7 +968,7 @@ class MediConnectApp {
                     } else if (doctor.user && doctor.user.firstName && doctor.user.lastName) {
                         doctorName = `Dr. ${doctor.user.firstName} ${doctor.user.lastName}`;
                     }
-                    
+
                     const specialization = doctor.specialization || 'General';
                     option.textContent = `${doctorName} - ${specialization}`;
                     doctorSelect.appendChild(option);
@@ -989,3 +1040,565 @@ let app;
 document.addEventListener('DOMContentLoaded', () => {
     app = new MediConnectApp();
 });
+
+// Prescription Modal Functions
+let medicationCounter = 0;
+
+function openPrescriptionModal(patientId, patientName, appointmentId = '') {
+    document.getElementById('prescription-patient-id').value = patientId;
+    document.getElementById('prescription-patient-name').value = patientName;
+    document.getElementById('prescription-appointment-id').value = appointmentId;
+    document.getElementById('prescription-modal').style.display = 'flex';
+
+    // Clear previous medications
+    document.getElementById('medications-list').innerHTML = '';
+    medicationCounter = 0;
+
+    // Add first medication row
+    addMedicationRow();
+}
+
+function closePrescriptionModal() {
+    document.getElementById('prescription-modal').style.display = 'none';
+    document.getElementById('prescription-form').reset();
+    document.getElementById('medications-list').innerHTML = '';
+    medicationCounter = 0;
+}
+
+function addMedicationRow() {
+    medicationCounter++;
+    const medicationsContainer = document.getElementById('medications-list');
+
+    const medicationRow = document.createElement('div');
+    medicationRow.className = 'medication-row';
+    medicationRow.id = `medication-${medicationCounter}`;
+
+    medicationRow.innerHTML = `
+        <div class="medication-row-header">
+            <h4>Medication ${medicationCounter}</h4>
+            <button type="button" class="remove-medication" onclick="removeMedicationRow(${medicationCounter})">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+        <div class="medication-fields">
+            <div class="form-group full-width">
+                <label>Medicine Name *</label>
+                <input type="text" class="medication-name" required placeholder="e.g., Amoxicillin">
+            </div>
+            <div class="form-group">
+                <label>Dosage *</label>
+                <input type="text" class="medication-dosage" required placeholder="e.g., 500mg">
+            </div>
+            <div class="form-group">
+                <label>Frequency *</label>
+                <select class="medication-frequency" required>
+                    <option value="">Select frequency</option>
+                    <option value="Once daily">Once daily</option>
+                    <option value="Twice daily">Twice daily</option>
+                    <option value="Three times daily">Three times daily</option>
+                    <option value="Four times daily">Four times daily</option>
+                    <option value="Every 4 hours">Every 4 hours</option>
+                    <option value="Every 6 hours">Every 6 hours</option>
+                    <option value="Every 8 hours">Every 8 hours</option>
+                    <option value="Every 12 hours">Every 12 hours</option>
+                    <option value="As needed">As needed</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Duration (days) *</label>
+                <input type="number" class="medication-duration" required min="1" placeholder="e.g., 7">
+            </div>
+            <div class="form-group full-width">
+                <label>Instructions</label>
+                <input type="text" class="medication-instructions" placeholder="e.g., Take with food">
+            </div>
+        </div>
+    `;
+
+    medicationsContainer.appendChild(medicationRow);
+}
+
+function removeMedicationRow(id) {
+    const row = document.getElementById(`medication-${id}`);
+    if (row) {
+        row.remove();
+    }
+
+    // Renumber remaining medications
+    const remainingRows = document.querySelectorAll('.medication-row');
+    remainingRows.forEach((row, index) => {
+        const header = row.querySelector('.medication-row-header h4');
+        if (header) {
+            header.textContent = `Medication ${index + 1}`;
+        }
+    });
+}
+
+// Handle prescription form submission
+document.addEventListener('DOMContentLoaded', () => {
+    const prescriptionForm = document.getElementById('prescription-form');
+    if (prescriptionForm) {
+        prescriptionForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const patientId = document.getElementById('prescription-patient-id').value;
+            const appointmentId = document.getElementById('prescription-appointment-id').value;
+            const notes = document.getElementById('prescription-notes').value;
+
+            // Collect medications
+            const medications = [];
+            const medicationRows = document.querySelectorAll('.medication-row');
+
+            medicationRows.forEach(row => {
+                const name = row.querySelector('.medication-name').value;
+                const dosage = row.querySelector('.medication-dosage').value;
+                const frequency = row.querySelector('.medication-frequency').value;
+                const duration = parseInt(row.querySelector('.medication-duration').value);
+                const instructions = row.querySelector('.medication-instructions').value;
+
+                if (name && dosage && frequency && duration) {
+                    medications.push({
+                        name,
+                        dosage,
+                        frequency,
+                        duration,
+                        instructions
+                    });
+                }
+            });
+
+            if (medications.length === 0) {
+                app.showToast('Please add at least one medication', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/doctor/prescriptions/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        patientId,
+                        appointmentId,
+                        medications,
+                        notes
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    app.showToast('Prescription created successfully!', 'success');
+                    closePrescriptionModal();
+
+                    // Reload doctor dashboard
+                    if (app.currentUser && app.currentUser.role === 'DOCTOR') {
+                        app.loadDoctorDashboard();
+                    }
+                } else {
+                    app.showToast(data.message || 'Failed to create prescription', 'error');
+                }
+            } catch (error) {
+                console.error('Prescription creation error:', error);
+                app.showToast('Failed to create prescription. Please try again.', 'error');
+            }
+        });
+    }
+});
+
+
+// Prescription Detail Functions
+async function viewPrescriptionDetails(prescriptionId) {
+    try {
+        const response = await fetch(`/api/patient/prescriptions/${prescriptionId}`, {
+            credentials: 'include'
+        });
+
+        if (response.ok) {
+            const prescription = await response.json();
+            displayPrescriptionDetails(prescription);
+            document.getElementById('prescription-detail-modal').style.display = 'flex';
+        } else {
+            app.showToast('Failed to load prescription details', 'error');
+        }
+    } catch (error) {
+        console.error('Error loading prescription:', error);
+        app.showToast('Failed to load prescription details', 'error');
+    }
+}
+
+function displayPrescriptionDetails(prescription) {
+    displayPrescriptionModal(prescription);
+}
+
+// Prescription Viewing Functions
+async function viewPrescriptionDetails(prescriptionId) {
+    try {
+        const role = app.currentUser.role.toLowerCase();
+        const response = await fetch(`/api/${role}/prescriptions/${prescriptionId}`, {
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            app.showToast('Failed to load prescription details', 'error');
+            return;
+        }
+
+        const prescription = await response.json();
+        displayPrescriptionModal(prescription);
+    } catch (error) {
+        console.error('Error loading prescription:', error);
+        app.showToast('Failed to load prescription details', 'error');
+    }
+}
+
+function displayPrescriptionModal(prescription) {
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.id = 'prescription-view-modal';
+    modal.style.display = 'flex';
+
+    const medicationsHTML = prescription.medications && prescription.medications.length > 0 ?
+        prescription.medications.map((med, index) => `
+            <div class="medication-detail">
+                <h4>Medication ${index + 1}</h4>
+                <div class="medication-info">
+                    <p><strong>Medicine Name:</strong> ${med.medicineName || 'N/A'}</p>
+                    ${med.genericName ? `<p><strong>Generic Name:</strong> ${med.genericName}</p>` : ''}
+                    <p><strong>Dosage:</strong> ${med.dosage || 'N/A'}</p>
+                    <p><strong>Frequency:</strong> ${med.frequency || 'N/A'}</p>
+                    ${med.duration ? `<p><strong>Duration:</strong> ${med.duration} ${med.durationUnit || 'days'}</p>` : ''}
+                    ${med.instructions ? `<p><strong>Instructions:</strong> ${med.instructions}</p>` : ''}
+                </div>
+            </div>
+        `).join('') :
+        '<p class="no-medications">No medications prescribed</p>';
+
+    modal.innerHTML = `
+        <div class="modal-content prescription-view-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-prescription"></i> Prescription Details</h2>
+                <button class="close-btn" onclick="closePrescriptionViewModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="prescription-details">
+                    <div class="prescription-section">
+                        <h3><i class="fas fa-info-circle"></i> Prescription Information</h3>
+                        <div class="info-grid">
+                            <p><strong>Prescription ID:</strong> ${prescription.id ? prescription.id.substring(0, 13) : 'N/A'}</p>
+                            <p><strong>Date Issued:</strong> ${prescription.createdAt ? new Date(prescription.createdAt).toLocaleDateString() : 'N/A'}</p>
+                            <p><strong>Status:</strong> <span class="status-badge status-${(prescription.status || 'pending').toLowerCase()}">${prescription.status || 'PENDING'}</span></p>
+                            ${prescription.validUntil ? `<p><strong>Valid Until:</strong> ${new Date(prescription.validUntil).toLocaleDateString()}</p>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="prescription-section">
+                        <h3><i class="fas fa-user-md"></i> Doctor Information</h3>
+                        <div class="info-grid">
+                            <p><strong>Name:</strong> ${prescription.doctor?.name || 'N/A'}</p>
+                            <p><strong>Specialization:</strong> ${prescription.doctor?.specialization || 'N/A'}</p>
+                            <p><strong>License Number:</strong> ${prescription.doctor?.licenseNumber || 'N/A'}</p>
+                            ${prescription.doctor?.email ? `<p><strong>Email:</strong> ${prescription.doctor.email}</p>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="prescription-section">
+                        <h3><i class="fas fa-user"></i> Patient Information</h3>
+                        <div class="info-grid">
+                            <p><strong>Name:</strong> ${prescription.patient?.name || 'N/A'}</p>
+                            ${prescription.patient?.dateOfBirth ? `<p><strong>Date of Birth:</strong> ${new Date(prescription.patient.dateOfBirth).toLocaleDateString()}</p>` : ''}
+                            ${prescription.patient?.gender ? `<p><strong>Gender:</strong> ${prescription.patient.gender}</p>` : ''}
+                            ${prescription.patient?.phone ? `<p><strong>Phone:</strong> ${prescription.patient.phone}</p>` : ''}
+                            ${prescription.patient?.address ? `<p><strong>Address:</strong> ${prescription.patient.address}</p>` : ''}
+                            ${prescription.patient?.allergies ? `<p><strong>Allergies:</strong> ${prescription.patient.allergies}</p>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="prescription-section">
+                        <h3><i class="fas fa-pills"></i> Medications</h3>
+                        <div class="medications-list">
+                            ${medicationsHTML}
+                        </div>
+                    </div>
+
+                    ${prescription.instructions ? `
+                        <div class="prescription-section">
+                            <h3><i class="fas fa-notes-medical"></i> General Instructions</h3>
+                            <p class="instructions-text">${prescription.instructions}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="downloadPrescriptionPDF('${prescription.id}')" class="btn btn-primary">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+                <button onclick="closePrescriptionViewModal()" class="btn btn-secondary">Close</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+}
+
+function closePrescriptionViewModal() {
+    const modal = document.getElementById('prescription-view-modal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+// PDF Download Function
+async function downloadPrescriptionPDF(prescriptionId) {
+    try {
+        const role = app.currentUser.role.toLowerCase();
+        const response = await fetch(`/api/${role}/prescriptions/${prescriptionId}`, {
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            app.showToast('Failed to load prescription data', 'error');
+            return;
+        }
+
+        const prescription = await response.json();
+        generatePrescriptionPDF(prescription);
+    } catch (error) {
+        console.error('Error downloading prescription:', error);
+        app.showToast('Failed to download prescription', 'error');
+    }
+}
+
+function generatePrescriptionPDF(prescription) {
+    // Create a printable HTML document
+    const printWindow = window.open('', '_blank');
+
+    const medicationsHTML = prescription.medications && prescription.medications.length > 0 ?
+        prescription.medications.map((med, index) => `
+            <tr>
+                <td>${index + 1}</td>
+                <td>
+                    <strong>${med.medicineName || 'N/A'}</strong>
+                    ${med.genericName ? `<br><small>(${med.genericName})</small>` : ''}
+                </td>
+                <td>${med.dosage || 'N/A'}</td>
+                <td>${med.frequency || 'N/A'}</td>
+                <td>${med.duration ? `${med.duration} ${med.durationUnit || 'days'}` : 'N/A'}</td>
+                <td>${med.instructions || '-'}</td>
+            </tr>
+        `).join('') :
+        '<tr><td colspan="6" style="text-align: center;">No medications prescribed</td></tr>';
+
+    const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Prescription - ${prescription.id ? prescription.id.substring(0, 13) : 'N/A'}</title>
+            <style>
+                * {
+                    margin: 0;
+                    padding: 0;
+                    box-sizing: border-box;
+                }
+                body {
+                    font-family: 'Arial', sans-serif;
+                    padding: 40px;
+                    background: white;
+                    color: #333;
+                }
+                .prescription-header {
+                    text-align: center;
+                    border-bottom: 3px solid #2563eb;
+                    padding-bottom: 20px;
+                    margin-bottom: 30px;
+                }
+                .prescription-header h1 {
+                    color: #2563eb;
+                    font-size: 32px;
+                    margin-bottom: 10px;
+                }
+                .prescription-header p {
+                    color: #666;
+                    font-size: 14px;
+                }
+                .info-section {
+                    margin-bottom: 25px;
+                    padding: 15px;
+                    background: #f8fafc;
+                    border-left: 4px solid #2563eb;
+                }
+                .info-section h3 {
+                    color: #2563eb;
+                    font-size: 16px;
+                    margin-bottom: 10px;
+                    text-transform: uppercase;
+                }
+                .info-grid {
+                    display: grid;
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 10px;
+                }
+                .info-grid p {
+                    font-size: 14px;
+                    line-height: 1.6;
+                }
+                .info-grid strong {
+                    color: #1e40af;
+                }
+                .medications-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 20px 0;
+                }
+                .medications-table th {
+                    background: #2563eb;
+                    color: white;
+                    padding: 12px;
+                    text-align: left;
+                    font-size: 14px;
+                }
+                .medications-table td {
+                    padding: 10px 12px;
+                    border-bottom: 1px solid #e2e8f0;
+                    font-size: 13px;
+                }
+                .medications-table tr:nth-child(even) {
+                    background: #f8fafc;
+                }
+                .instructions-box {
+                    background: #fef3c7;
+                    border: 2px solid #f59e0b;
+                    padding: 15px;
+                    margin: 20px 0;
+                    border-radius: 5px;
+                }
+                .instructions-box h3 {
+                    color: #92400e;
+                    margin-bottom: 10px;
+                }
+                .instructions-box p {
+                    color: #78350f;
+                    line-height: 1.6;
+                }
+                .footer {
+                    margin-top: 40px;
+                    padding-top: 20px;
+                    border-top: 2px solid #e2e8f0;
+                    text-align: center;
+                    color: #666;
+                    font-size: 12px;
+                }
+                .signature-section {
+                    margin-top: 50px;
+                    text-align: right;
+                }
+                .signature-line {
+                    border-top: 2px solid #333;
+                    width: 250px;
+                    margin-left: auto;
+                    margin-top: 60px;
+                    padding-top: 10px;
+                    text-align: center;
+                }
+                @media print {
+                    body {
+                        padding: 20px;
+                    }
+                    .no-print {
+                        display: none;
+                    }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="prescription-header">
+                <h1>℞ MEDICAL PRESCRIPTION</h1>
+                <p>MediConnect Healthcare Management System</p>
+            </div>
+
+            <div class="info-section">
+                <h3>Prescription Information</h3>
+                <div class="info-grid">
+                    <p><strong>Prescription ID:</strong> ${prescription.id ? prescription.id.substring(0, 13) : 'N/A'}</p>
+                    <p><strong>Date Issued:</strong> ${prescription.createdAt ? new Date(prescription.createdAt).toLocaleDateString() : 'N/A'}</p>
+                    <p><strong>Status:</strong> ${prescription.status || 'PENDING'}</p>
+                    ${prescription.validUntil ? `<p><strong>Valid Until:</strong> ${new Date(prescription.validUntil).toLocaleDateString()}</p>` : ''}
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Doctor Information</h3>
+                <div class="info-grid">
+                    <p><strong>Name:</strong> ${prescription.doctor?.name || 'N/A'}</p>
+                    <p><strong>Specialization:</strong> ${prescription.doctor?.specialization || 'N/A'}</p>
+                    <p><strong>License Number:</strong> ${prescription.doctor?.licenseNumber || 'N/A'}</p>
+                    ${prescription.doctor?.email ? `<p><strong>Email:</strong> ${prescription.doctor.email}</p>` : ''}
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Patient Information</h3>
+                <div class="info-grid">
+                    <p><strong>Name:</strong> ${prescription.patient?.name || 'N/A'}</p>
+                    ${prescription.patient?.dateOfBirth ? `<p><strong>Date of Birth:</strong> ${new Date(prescription.patient.dateOfBirth).toLocaleDateString()}</p>` : ''}
+                    ${prescription.patient?.gender ? `<p><strong>Gender:</strong> ${prescription.patient.gender}</p>` : ''}
+                    ${prescription.patient?.phone ? `<p><strong>Phone:</strong> ${prescription.patient.phone}</p>` : ''}
+                    ${prescription.patient?.address ? `<p><strong>Address:</strong> ${prescription.patient.address}</p>` : ''}
+                    ${prescription.patient?.allergies ? `<p><strong>Allergies:</strong> ${prescription.patient.allergies}</p>` : ''}
+                </div>
+            </div>
+
+            <h3 style="color: #2563eb; margin: 30px 0 15px 0;">PRESCRIBED MEDICATIONS</h3>
+            <table class="medications-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Medicine Name</th>
+                        <th>Dosage</th>
+                        <th>Frequency</th>
+                        <th>Duration</th>
+                        <th>Instructions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${medicationsHTML}
+                </tbody>
+            </table>
+
+            ${prescription.instructions ? `
+                <div class="instructions-box">
+                    <h3>⚠ General Instructions</h3>
+                    <p>${prescription.instructions}</p>
+                </div>
+            ` : ''}
+
+            <div class="signature-section">
+                <div class="signature-line">
+                    <strong>${prescription.doctor?.name || 'Doctor\'s Name'}</strong><br>
+                    <small>${prescription.doctor?.specialization || 'Specialization'}</small><br>
+                    <small>License: ${prescription.doctor?.licenseNumber || 'N/A'}</small>
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>This is a computer-generated prescription from MediConnect Healthcare Management System</p>
+                <p>Generated on: ${new Date().toLocaleString()}</p>
+            </div>
+
+            <div class="no-print" style="text-align: center; margin-top: 30px;">
+                <button onclick="window.print()" style="padding: 12px 30px; background: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">
+                    Print / Save as PDF
+                </button>
+                <button onclick="window.close()" style="padding: 12px 30px; background: #6b7280; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-left: 10px;">
+                    Close
+                </button>
+            </div>
+        </body>
+        </html>
+    `;
+
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+}

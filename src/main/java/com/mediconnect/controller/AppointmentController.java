@@ -127,6 +127,30 @@ public class AppointmentController {
         }
     }
 
+    @GetMapping("/doctor/today")
+    public ResponseEntity<?> getDoctorTodayAppointments(HttpSession session) {
+        try {
+            Optional<User> userOpt = authService.getCurrentUser(session);
+            if (userOpt.isEmpty() || !userOpt.get().getRole().equals(User.Role.DOCTOR)) {
+                return ResponseEntity.status(401).body(Map.of("message", "Not authenticated as doctor"));
+            }
+
+            Optional<Doctor> doctorOpt = doctorService.findByUserId(userOpt.get().getId());
+            if (doctorOpt.isEmpty()) {
+                return ResponseEntity.badRequest().body(Map.of("message", "Doctor profile not found"));
+            }
+
+            List<Appointment> appointments = appointmentService.findTodayAppointmentsByDoctorId(doctorOpt.get().getId());
+            List<AppointmentResponse> response = appointments.stream()
+                .map(this::createAppointmentResponse)
+                .collect(Collectors.toList());
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+    
     @GetMapping("/doctor/booked")
     public ResponseEntity<?> getDoctorBookedAppointments(HttpSession session) {
         try {

@@ -1078,4 +1078,608 @@ body {
         justify-content: center;
         margin-bottom: var(--space-2);
     }
+}/* Ad
+ditional Typography Enhancements */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--neutral-900);
+}
+
+h1 { font-size: var(--text-5xl); }
+h2 { font-size: var(--text-4xl); }
+h3 { font-size: var(--text-3xl); }
+h4 { font-size: var(--text-2xl); }
+h5 { font-size: var(--text-xl); }
+h6 { font-size: var(--text-lg); }
+
+p {
+    color: var(--neutral-600);
+    line-height: 1.7;
+}
+
+/* Glass Morphism Base Classes */
+.glass {
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: var(--backdrop-blur);
+    -webkit-backdrop-filter: var(--backdrop-blur);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.glass-dark {
+    background: rgba(10, 14, 39, 0.8);
+    backdrop-filter: var(--backdrop-blur);
+    -webkit-backdrop-filter: var(--backdrop-blur);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Enhanced Button Styles for About Page */
+.btn-ghost {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--neutral-700);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: var(--backdrop-blur-sm);
+    -webkit-backdrop-filter: var(--backdrop-blur-sm);
+}
+
+.btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+}
+
+/* Fix for navigation spacing */
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+/* Ensure proper container spacing */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-5);
+}
+
+/* Fix any potential layout issues */
+.about-section {
+    margin-bottom: var(--space-16);
+}
+
+.about-section:last-child {
+    margin-bottom: 0;
+}
+
+/* Ensure proper text alignment */
+.about-section p {
+    max-width: 800px;
+    margin: 0 auto var(--space-6);
+    text-align: center;
+}
+
+/* Enhanced responsive design */
+@media (max-width: 1024px) {
+    .container {
+        padding: 0 var(--space-4);
+    }
+    
+    .about-hero {
+        padding: var(--space-16) 0 var(--space-12);
+    }
+    
+    .about-content {
+        padding: var(--space-12) 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-menu {
+        flex-direction: column;
+        gap: var(--space-3);
+        width: 100%;
+    }
+    
+    .nav-links {
+        order: -1;
+        width: 100%;
+        justify-content: center;
+        margin-bottom: var(--space-2);
+    }
+    
+    .about-hero h1 {
+        font-size: clamp(var(--text-3xl), 8vw, var(--text-5xl));
+    }
+    
+    .about-section h2 {
+        font-size: var(--text-3xl);
+    }
+    
+    .feature-item,
+    .team-member,
+    .tech-category {
+        padding: var(--space-6);
+    }
+}
+
+@media (max-width: 480px) {
+    .about-hero {
+        padding: var(--space-12) 0 var(--space-8);
+    }
+    
+    .about-content {
+        padding: var(--space-8) 0;
+    }
+    
+    .about-section {
+        margin-bottom: var(--space-12);
+    }
+    
+    .container {
+        padding: 0 var(--space-3);
+    }
+}
+/* Presc
+ription Modal Styles */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s var(--ease-out);
+}
+
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.modal-content {
+    position: relative;
+    background: var(--neutral-white);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-2xl);
+    max-width: 800px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s var(--ease-out);
+}
+
+.prescription-modal-content {
+    max-width: 900px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-6);
+    border-bottom: 2px solid var(--neutral-200);
+    background: linear-gradient(135deg, var(--neutral-50) 0%, var(--neutral-100) 100%);
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: var(--text-2xl);
+    color: var(--neutral-900);
+    font-weight: 700;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: var(--text-2xl);
+    color: var(--neutral-600);
+    cursor: pointer;
+    padding: var(--space-2);
+    border-radius: var(--radius);
+    transition: all 0.2s var(--ease-out);
+}
+
+.modal-close:hover {
+    background: var(--neutral-200);
+    color: var(--neutral-900);
+}
+
+.modal-body {
+    padding: var(--space-6);
+}
+
+.form-section {
+    margin-bottom: var(--space-6);
+    padding: var(--space-5);
+    background: var(--neutral-50);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--neutral-200);
+}
+
+.form-section h3 {
+    margin: 0 0 var(--space-4) 0;
+    font-size: var(--text-lg);
+    color: var(--neutral-900);
+    font-weight: 600;
+}
+
+.form-control-readonly {
+    background: var(--neutral-100);
+    cursor: not-allowed;
+}
+
+/* Medication Row Styles */
+.medication-row {
+    background: var(--neutral-white);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-4);
+    border: 1px solid var(--neutral-200);
+    position: relative;
+}
+
+.medication-row-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-3);
+}
+
+.medication-row-header h4 {
+    margin: 0;
+    font-size: var(--text-base);
+    color: var(--neutral-700);
+    font-weight: 600;
+}
+
+.remove-medication {
+    background: none;
+    border: none;
+    color: var(--error);
+    cursor: pointer;
+    padding: var(--space-2);
+    border-radius: var(--radius);
+    transition: all 0.2s var(--ease-out);
+}
+
+.remove-medication:hover {
+    background: var(--error-light);
+}
+
+.medication-fields {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+}
+
+.medication-fields .form-group {
+    margin-bottom: 0;
+}
+
+.medication-fields .form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+/* Prescription Button in Appointment Card */
+.btn-prescription {
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+    color: var(--neutral-white);
+}
+
+.btn-prescription:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Responsive Modal */
+@media (max-width: 768px) {
+    .modal-content {
+        width: 95%;
+        max-height: 95vh;
+    }
+    
+    .medication-fields {
+        grid-template-columns: 1fr;
+    }
+    
+    .modal-header {
+        padding: var(--space-4);
+    }
+    
+    .modal-body {
+        padding: var(--space-4);
+    }
+}
+
+/* Pres
+cription View Modal Styles */
+.prescription-view-content {
+    max-width: 900px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.prescription-details {
+    padding: 10px 0;
+}
+
+.prescription-section {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.prescription-section h3 {
+    color: var(--primary-color);
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.prescription-section h3 i {
+    font-size: 1.1rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.info-grid p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--text-color);
+}
+
+.info-grid strong {
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+.medications-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.medication-detail {
+    background: rgba(255, 255, 255, 0.5);
+    border-left: 4px solid var(--primary-color);
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.medication-detail h4 {
+    color: var(--primary-color);
+    font-size: 1rem;
+    margin-bottom: 10px;
+}
+
+.medication-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+.medication-info p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.no-medications {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 20px;
+    font-style: italic;
+}
+
+.instructions-text {
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    padding: 15px;
+    border-radius: 8px;
+    line-height: 1.6;
+    color: var(--text-color);
+}
+
+.prescription-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.prescription-actions .btn {
+    flex: 1;
+    min-width: 140px;
+}
+
+/* Prescription Item Enhancements */
+.prescription-item {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.3s ease;
+}
+
+.prescription-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.prescription-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.prescription-header h4 {
+    color: var(--primary-color);
+    font-size: 1.1rem;
+}
+
+/* Responsive Design for Prescription View */
+@media (max-width: 768px) {
+    .prescription-view-content {
+        max-width: 95%;
+        margin: 20px auto;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .medication-info {
+        grid-template-columns: 1fr;
+    }
+
+    .prescription-actions {
+        flex-direction: column;
+    }
+
+    .prescription-actions .btn {
+        width: 100%;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .modal-header,
+    .modal-footer,
+    .no-print {
+        display: none !important;
+    }
+
+    .prescription-view-content {
+        max-width: 100%;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .prescription-section {
+        page-break-inside: avoid;
+    }
+}
+
+
+/* Medications Summary in Prescription Card */
+.medications-summary {
+    margin-top: 15px;
+    padding: 15px;
+    background: rgba(37, 99, 235, 0.05);
+    border-left: 3px solid var(--primary-color);
+    border-radius: 8px;
+}
+
+.medications-summary h5 {
+    color: var(--primary-color);
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.medications-list-compact {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.medications-list-compact li {
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-color);
+}
+
+.medications-list-compact li:last-child {
+    border-bottom: none;
+}
+
+.medications-list-compact li strong {
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+.prescription-instructions {
+    margin-top: 12px;
+    padding: 12px;
+    background: rgba(251, 191, 36, 0.1);
+    border-left: 3px solid #f59e0b;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.prescription-instructions strong {
+    color: #92400e;
+    display: block;
+    margin-bottom: 5px;
+}
+
+
+/* No Medications Message */
+.no-medications-msg {
+    background: rgba(156, 163, 175, 0.1) !important;
+    border-left-color: #6b7280 !important;
+    text-align: center;
+}
+
+.no-medications-msg p {
+    color: #6b7280;
+    font-style: italic;
+    margin: 0;
+}
+
+.no-medications-msg i {
+    margin-right: 8px;
 }
