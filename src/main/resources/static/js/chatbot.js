@@ -78,7 +78,7 @@ class MediConnectChatbot {
         const window = document.getElementById('chatbot-window');
         this.isOpen = !this.isOpen;
         window.style.display = this.isOpen ? 'flex' : 'none';
-        
+
         if (this.isOpen) {
             document.getElementById('chatbot-input').focus();
         }
@@ -212,7 +212,7 @@ class MediConnectChatbot {
 
         // For bot messages, apply basic formatting
         let formatted = this.escapeHtml(content);
-        
+
         // Convert line breaks to paragraphs
         formatted = formatted.split('\n\n').map(paragraph => {
             if (paragraph.trim()) {
@@ -260,26 +260,40 @@ class MediConnectChatbot {
 // Initialize chatbot when DOM is loaded
 let chatbot;
 document.addEventListener('DOMContentLoaded', () => {
-    // Wait a bit to ensure user is logged in and check if we're on a dashboard page
-    setTimeout(() => {
-        // Only initialize chatbot if user is on a dashboard page (logged in)
-        const isDashboard = document.querySelector('.dashboard') && 
-                           document.querySelector('.dashboard').style.display !== 'none';
-        const isLandingPage = document.getElementById('landing-page') && 
-                             document.getElementById('landing-page').style.display !== 'none';
-        
-        // Don't show chatbot on landing, login, or register pages
-        if (!isLandingPage && (isDashboard || window.location.pathname !== '/')) {
-            chatbot = new MediConnectChatbot();
-        }
-    }, 1500);
+    // Initialize chatbot immediately
+    chatbot = new MediConnectChatbot();
+
+    // Hide chatbot on landing, login, and register pages
+    updateChatbotVisibility();
 });
+
+// Function to update chatbot visibility based on current page
+function updateChatbotVisibility() {
+    const chatbotContainer = document.getElementById('chatbot-container');
+    if (!chatbotContainer) return;
+
+    const landingPage = document.getElementById('landing-page');
+    const loginPage = document.getElementById('login-page');
+    const registerPage = document.getElementById('register-page');
+
+    const isLandingVisible = landingPage && landingPage.style.display !== 'none';
+    const isLoginVisible = loginPage && loginPage.style.display !== 'none';
+    const isRegisterVisible = registerPage && registerPage.style.display !== 'none';
+
+    // Hide chatbot on landing, login, and register pages
+    if (isLandingVisible || isLoginVisible || isRegisterVisible) {
+        chatbotContainer.style.display = 'none';
+    } else {
+        chatbotContainer.style.display = 'block';
+    }
+}
 
 // Function to initialize chatbot when user logs in
 function initializeChatbot() {
     if (!chatbot) {
         chatbot = new MediConnectChatbot();
     }
+    updateChatbotVisibility();
 }
 
 // Function to destroy chatbot when user logs out

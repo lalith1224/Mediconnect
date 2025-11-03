@@ -23,6 +23,11 @@ class MediConnectApp {
                 this.currentUser = user;
                 this.updateNavigation(true);
                 this.showDashboard(user.role);
+                
+                // Initialize chatbot if user is logged in
+                if (typeof initializeChatbot === 'function') {
+                    setTimeout(() => initializeChatbot(), 500);
+                }
             } else {
                 this.updateNavigation(false);
                 this.showPage('landing');
@@ -51,6 +56,12 @@ class MediConnectApp {
                 this.currentUser = data.user;
                 this.updateNavigation(true);
                 this.showDashboard(data.user.role);
+                
+                // Initialize chatbot after login
+                if (typeof initializeChatbot === 'function') {
+                    initializeChatbot();
+                }
+                
                 this.showToast('Login successful!', 'success');
                 return true;
             } else {
@@ -81,6 +92,12 @@ class MediConnectApp {
                 this.currentUser = data.user;
                 this.updateNavigation(true);
                 this.showDashboard(data.user.role);
+                
+                // Initialize chatbot after registration
+                if (typeof initializeChatbot === 'function') {
+                    initializeChatbot();
+                }
+                
                 this.showToast('Registration successful!', 'success');
                 return true;
             } else {
@@ -986,18 +1003,30 @@ class MediConnectApp {
 // Global functions for HTML onclick handlers
 function showLogin() {
     app.showPage('login');
+    if (typeof updateChatbotVisibility === 'function') {
+        setTimeout(() => updateChatbotVisibility(), 100);
+    }
 }
 
 function showRegister() {
     app.showPage('register');
+    if (typeof updateChatbotVisibility === 'function') {
+        setTimeout(() => updateChatbotVisibility(), 100);
+    }
 }
 
 function showAbout() {
     app.showPage('about');
+    if (typeof updateChatbotVisibility === 'function') {
+        setTimeout(() => updateChatbotVisibility(), 100);
+    }
 }
 
 function showLanding() {
     app.showPage('landing');
+    if (typeof updateChatbotVisibility === 'function') {
+        setTimeout(() => updateChatbotVisibility(), 100);
+    }
 }
 
 function logout() {
